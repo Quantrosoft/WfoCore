@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shared, engine-agnostic walk-forward optimization orchestrator. Consumed by
+       hosts such as ctrader-wfo (cTraderCliExtensions, net48). The orchestration (window
+       geometry, child optimize/backtest spawning, report reading, walk-forward
+       efficiency, summary) lives here ONCE; each host supplies only its platform
+       specifics through IWfoHost. See WfoEngine.cs. -->
+
+  <PropertyGroup>
+    <TargetFrameworks>net48;net6.0</TargetFrameworks>
+    <RootNamespace>WfoCore</RootNamespace>
+    <AssemblyName>WfoCore</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- net6.0 carries System.Text.Json in the shared framework; net48 needs the
+       package (netstandard2.0) only to COMPILE against: the APIs used here
+       (JsonDocument, JsonSerializer) are stable since STJ 4.6. At runtime the net48
+       host supplies System.Text.Json and its dependencies itself (it ships the
+       package or resolves the copy of the process it runs in), so nothing
+       is shipped or copied here (compile-only, PrivateAssets=all) - no second copy,
+       no version clash inside the host's process. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="System.Text.Json" Version="8.0.5">
+      <IncludeAssets>compile</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>
